@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CarDekho AI — Car Recommendation App
 
-## Getting Started
+> Live demo: [https://cardekho-ai-peach.vercel.app](https://cardekho-ai-peach.vercel.app)
 
-First, run the development server:
+A quiz-based car advisor. Answer 3 questions → get 5 AI-matched cars with personalised reasons → save a shortlist.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Run locally
+
+1. Clone: `git clone <repo-url> && cd cardekho-ai`
+2. Install: `npm install`
+3. Copy env: `cp .env.example .env.local` — fill in your MongoDB URI and Anthropic key
+4. Run: `npm run dev`
+5. Open: http://localhost:3000
+
+## Environment variables
+
+| Variable | Where to get it |
+|----------|----------------|
+| `MONGODB_URI` | MongoDB Atlas → Connect → Drivers |
+| `ANTHROPIC_API_KEY` | console.anthropic.com → API Keys |
+
+## Architecture
+
+```
+Quiz page (CSR) → POST /api/recommend → matchCars() [pure JS] → explainMatches() [Claude API]
+                                                                        ↓
+Shortlist page (CSR) ←→ GET/POST/DELETE /api/shortlist ←→ MongoDB Atlas
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**Key decision: filtering is code, not AI.** `lib/matchCars.ts` is pure TypeScript — deterministic, free, and instant. Claude only adds personalised reasons for the top 5 results (one API call per search, ~200 tokens).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Next.js 14** (App Router) — monorepo, SSR layout, CSR pages
+- **TypeScript** — strict mode throughout
+- **Tailwind CSS** — utility-first, dark mode ready
+- **React Query** — client caching, request deduplication
+- **MongoDB Atlas** — shortlist persistence (free tier)
+- **Anthropic Claude** — explanation generation only
 
-## Learn More
+## What was deliberately cut
 
-To learn more about Next.js, take a look at the following resources:
+- User auth (shortlist uses anonymous session ID in localStorage)
+- Car images (placeholder layout ready for CDN integration)
+- Side-by-side comparison view
+- Pagination
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## AI tool usage
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Built with Cursor. AI generated: cars.json dataset, component boilerplate, Tailwind classes.
+Written manually: matchCars.ts scoring logic, API route validation, claude.ts prompt design.
 
-## Deploy on Vercel
+## If I had 4 more hours
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Compare 2-3 shortlisted cars side by side
+- Chat follow-up: "what if my budget increases by ₹2L?"
+- Real car images via a CDN
+- Shareable shortlist via URL
+# cardekho-ai-assignment
